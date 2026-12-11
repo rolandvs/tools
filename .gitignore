@@ -1,6 +1,8 @@
 # Mac
 .DS_Store
 
+# c output
+.out
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
