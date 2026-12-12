@@ -1,16 +1,12 @@
-# decorators in C
+# Decorators in C
 
-C language has no decorators like Python has. Sometimes it is handy to have such functionality. Using macro's a sort of "decorator" in C can be modelled.
+C language has no decorators like Python has. Sometimes it is handy to have such functionality and an easy way using macros, a sort of "decorator" in C can be modelled.
 
-## Sample using MACRO'S
+## Sample using macros
 
-Lets assume you want to time a function to see if refactoring shows any improvement. Naturally the code, once removed should not lead to hidden errors, etc. So we use a define `DEBUG` that is set in development and cleared when production code is generated.
+Lets assume you want to time a function to see if refactoring shows any improvement. Naturally the decorator code, once removed, should not lead to hidden errors, etc. So we use a define `DEBUG` that is set in development and cleared when production code is generated.
 
 ```c
-/**
- *
-**/
-
 #include <stdio.h>
 #include <time.h>
 
@@ -47,11 +43,8 @@ int main() {
 }
 ```
 
-
 ```c
-/**
- * some more precise timing can be achieved using the `clock_gettime` function under Linux
- */
+// some more precise timing can be achieved using the `clock_gettime` function under Linux
 int time_decorator_precise(int (*func)(int, int), int a, int b, const char *func_name) {
     struct timespec start, end;
     
@@ -66,5 +59,48 @@ int time_decorator_precise(int (*func)(int, int), int a, int b, const char *func
     
     return result;
 }
+```
 
+## Other useful "decorator" patterns
+
+### Retry decorator
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+
+int retry_decorator(int (*func)(int, int), int a, int b,
+                    const char *func_name, int max_retries) 
+{
+    int attempt = 0;
+    int result;
+    
+    while (attempt < max_retries) 
+    {
+        result = func(a, b);
+        if (result >= 0) 
+        {  // Success condition
+            return result;
+        }
+        attempt++;
+        printf("%s failed, retry %d/%d\n", func_name, attempt, max_retries);
+        usleep(100000);  // 100ms delay
+    }
+    printf("%s failed after %d attempts\n", func_name, max_retries);
+    return -1;
+}
+```
+
+### Validation decorator (a.k.a. bounds checking)
+
+```c
+int validate_decorator(int (*func)(int, int), int a, int b, int min, int max) 
+{
+    if (a < min || a > max || b < min || b > max)
+    {
+        fprintf(stderr, "Error: arguments out of range [%d, %d]\n", min, max);
+        return -1;
+    }
+    return func(a, b);
+}
 ```
